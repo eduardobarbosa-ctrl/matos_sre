@@ -1,0 +1,2222 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "description": "Golden Signals/RED + USE usando métricas do Nginx Ingress Controller (ingress-nginx) e, quando disponíveis, métricas Kubernetes/cAdvisor/kube-state-metrics. Filtros por cluster/service/namespace/ingress.",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 63,
+  "links": [],
+  "panels": [
+    {
+      "description": "",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 16,
+      "options": {
+        "code": {
+          "language": "plaintext",
+          "showLineNumbers": false,
+          "showMiniMap": false
+        },
+        "content": "<div\n    style=\"background: linear-gradient(90deg, #1E88E5 0%, #1565C0 100%);\n           background: var(--gradient-brandVertical, linear-gradient(180deg, #1565C0 26.04%, #1E88E5 100%));\n           padding-top: 24px;\n           border-radius: 10px;\n           color: white;\n           font-family: Inter, Helvetica, Arial, sans-serif;\n           text-align: center;\n           box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);\"\n  >\n    <div\n      style=\"display: flex;\n             align-items: center;\n             justify-content: center;\n             gap: 12px;\n             margin-bottom: 16px;\"\n    >\n      <h1 style=\"font-size: 2.0rem; font-weight: 500; margin: 0;\">\n        🔵 Golden Signals (Nginx Ingress)\n      </h1>\n    </div>\n\n    <div\n      style=\"display: flex;\n             justify-content: center;\n             gap: 10px;\n             flex-wrap: wrap;\"\n    >\n      <p\n        style=\"padding: 8px 16px;\n               border-radius: 6px;\n               color: white;\n               font-size: 1.1rem;\"\n      >\n        <b>Filtros:</b> cluster → service → namespace → ingress\n      </p>\n\n      <p\n        style=\"padding: 8px 16px;\n               border-radius: 6px;\n               color: white;\n               font-size: 1.1rem;\"\n      >\n        <b>Fonte:</b> Prometheus (métricas do Nginx Ingress + opcional K8s)\n      </p>\n    </div>\n</div>",
+        "mode": "html"
+      },
+      "pluginVersion": "11.3.0",
+      "title": "🔵 Golden Signals (Nginx Ingress)",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 6
+      },
+      "id": 3,
+      "panels": [],
+      "title": "Overview",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Traffic total (req/s), respeitando filtros.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 0,
+        "y": 7
+      },
+      "id": 101,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "sum(\n  rate(nginx_ingress_controller_requests{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\"\n  }[$__rate_interval])\n)",
+          "format": "time_series",
+          "legendFormat": "total",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Traffic total (req/s)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Error rate total (4xx/5xx%) no tráfego observado pelo Ingress. Evita divisão por zero via clamp_min.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 5
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 6,
+        "y": 7
+      },
+      "id": 102,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum(\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"5..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum(\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "Total 5xx%",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum(\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"4..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum(\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "Total 4xx%",
+          "range": true,
+          "refId": "B"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum(\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"[45]..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum(\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "Total (4xx+5xx)%",
+          "range": true,
+          "refId": "C"
+        }
+      ],
+      "title": "Error rate total ( 4xx + 5xx ) %",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Latency p95 total (ms) via histogram_quantile. Métrica do Nginx é em segundos; multiplicado por 1000 para exibir em ms.",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 200
+              },
+              {
+                "color": "red",
+                "value": 500
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 12,
+        "y": 7
+      },
+      "id": 103,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "1000 * histogram_quantile(\n  0.95,\n  sum by (le) (\n    rate(nginx_ingress_controller_request_duration_seconds_bucket{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\"\n    }[$__rate_interval])\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "p95",
+          "refId": "A"
+        }
+      ],
+      "title": "Latency p95 total (ms)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Aproximação de saturação via Little’s Law: in-flight ≈ RPS_total * p95_latency (s).",
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 6,
+        "w": 6,
+        "x": 18,
+        "y": 7
+      },
+      "id": 104,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "(\n  sum(\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\"\n    }[$__rate_interval])\n  )\n)\n*\n(\n  histogram_quantile(\n    0.95,\n    sum by (le) (\n      rate(nginx_ingress_controller_request_duration_seconds_bucket{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    )\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "in-flight",
+          "refId": "A"
+        }
+      ],
+      "title": "Estimated in-flight total (RPS * p95)",
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "4xx/5xx% por service. Percentual (não absoluto).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 13
+      },
+      "id": 10,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "sortBy": "Mean",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum by (service) (\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"4..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum by (service) (\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}} 4xx",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum by (service) (\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"5..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum by (service) (\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{service}} 5xx",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Error rate ( 4xx + 5xx )% by service",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 21
+      },
+      "id": 8,
+      "panels": [],
+      "title": "By service (Golden/RED)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Req/s por service.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 22
+      },
+      "id": 9,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "sum by (service) (\n  rate(nginx_ingress_controller_requests{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\"\n  }[$__rate_interval])\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Request rate (req/s) by service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "p95 (ms) por service via histogram_quantile. Métrica do Nginx é em segundos; multiplicado por 1000 para exibir em ms.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "id": 11,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "p95"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "1000 * histogram_quantile(\n  0.95,\n  sum by (le, service) (\n    rate(nginx_ingress_controller_request_duration_seconds_bucket{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\"\n    }[$__rate_interval])\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Latency p95 (ms) by service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Bytes/s por service usando nginx_ingress_controller_response_size_sum (se disponível no seu scrape).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
+      "id": 12,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max",
+            "mean"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "sum by (service) (\n  rate(nginx_ingress_controller_response_size_sum{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\"\n  }[$__rate_interval])\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}}",
+          "range": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Throughput (bytes/s) by service",
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 36
+      },
+      "id": 13,
+      "panels": [],
+      "title": "Drilldown ingress/namespace",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Error rate 4xx/5xx% por service (escopo de filtro incluindo ingress).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 37
+      },
+      "id": 201,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum by (service) (\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"5..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum by (service) (\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}} 5xx%",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "100 *\n(\n  sum by (service) (\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\",\n      status=~\"4..\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum by (service) (\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    ),\n    1e-9\n  )\n)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{service}} 4xx%",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "Error rate (( 4xx + 5xx ) % by service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Latency p95 (ms) por namespace/ingress via histogram_quantile. Métrica do Nginx é em segundos; multiplicado por 1000 para exibir em ms.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 3,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 37
+      },
+      "id": 202,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "1000 * histogram_quantile(\n  0.95,\n  sum by (le, namespace, ingress) (\n    rate(nginx_ingress_controller_request_duration_seconds_bucket{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\"\n    }[$__rate_interval])\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{namespace}}/{{ingress}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Latency p95 (ms) by namespace/ingress",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Top 10 piores por error rate 5xx% (instant).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 44
+      },
+      "id": 203,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Value"
+          }
+        ]
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "topk(10,\n  100 * (\n    sum by (namespace, ingress) (\n      rate(nginx_ingress_controller_requests{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\",\n        status=~\"5..\"\n      }[$__rate_interval])\n    )\n    /\n    clamp_min(\n      sum by (namespace, ingress) (\n        rate(nginx_ingress_controller_requests{\n          cluster=\"${cluster:regex}\",\n          service=\"${service}\",\n          namespace=\"${dstns:regex}\",\n          ingress=~\"${dstwl:regex}\"\n        }[$__rate_interval])\n      ),\n      1e-9\n    )\n  )\n)",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 offenders — Error rate (5xx%) by namespace/ingress",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Top 10 piores por p95 latency (instant). Métrica do Nginx é em segundos; multiplicado por 1000 para exibir em ms.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 44
+      },
+      "id": 204,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Value"
+          }
+        ]
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "topk(10,\n  1000 * histogram_quantile(\n    0.95,\n    sum by (le, namespace, ingress) (\n      rate(nginx_ingress_controller_request_duration_seconds_bucket{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    )\n  )\n)",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "title": "Top 10 offenders — Latency p95 (ms) by namespace/ingress",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        }
+      ],
+      "type": "table"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Heatmap de distribuição de latência (buckets) — útil para ver caudas e mudanças de perfil. Observação: buckets são em segundos (label le).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "scaleDistribution": {
+              "type": "linear"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 54
+      },
+      "id": 205,
+      "options": {
+        "calculate": false,
+        "cellGap": 1,
+        "color": {
+          "exponent": 0.5,
+          "fill": "dark-orange",
+          "mode": "scheme",
+          "reverse": false,
+          "scale": "exponential",
+          "scheme": "Oranges",
+          "steps": 64
+        },
+        "exemplars": {
+          "color": "rgba(255,0,255,0.7)"
+        },
+        "filterValues": {
+          "le": 1e-9
+        },
+        "legend": {
+          "show": true
+        },
+        "rowsFrame": {
+          "layout": "auto"
+        },
+        "showValue": "never",
+        "tooltip": {
+          "mode": "single",
+          "show": true,
+          "showColorScale": false,
+          "yHistogram": false
+        },
+        "yAxis": {
+          "axisPlacement": "left",
+          "reverse": false,
+          "unit": "s"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "sum by (le) (\n  rate(nginx_ingress_controller_request_duration_seconds_bucket{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\"\n  }[$__rate_interval])\n)",
+          "format": "heatmap",
+          "legendFormat": "{{le}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Latency distribution heatmap (nginx_ingress_controller_request_duration_seconds_bucket)",
+      "type": "heatmap"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 62
+      },
+      "id": 17,
+      "panels": [],
+      "title": "Saturation (USE)",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "CPU usage vs CPU limit por pod (percent). Requer cAdvisor + kube-state-metrics. Filtra por cluster + namespace (sem correlacionar por prefixo de workload).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      },
+      "id": 301,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "100 * (\n  sum by (namespace, pod) (\n    rate(container_cpu_usage_seconds_total{\n      cluster=\"${cluster:regex}\",\n      namespace=\"${dstns:regex}\",\n      container!=\"POD\",\n      image!=\"\"\n    }[$__rate_interval])\n  )\n  /\n  clamp_min(\n    sum by (namespace, pod) (\n      kube_pod_container_resource_limits{\n        cluster=\"${cluster:regex}\",\n        namespace=\"${dstns:regex}\",\n        resource=\"cpu\"\n      }\n    ),\n    1e-9\n  )\n)\nOR\n(\n  0 * sum(\n    rate(nginx_ingress_controller_requests{cluster=~\"${cluster:regex}\"}[$__rate_interval])\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{namespace}}/{{pod}}",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU saturation (usage/limit %) by pod",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "CPU throttling por pod (%). Preferência por throttled_periods/periods; fallback para throttled_seconds (se existir). Filtra por cluster + namespace (sem correlacionar por prefixo de workload).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 71
+      },
+      "id": 303,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "(\n  100 * (\n    sum by (namespace, pod) (\n      rate(container_cpu_cfs_throttled_periods_total{\n        cluster=\"${cluster:regex}\",\n        namespace=\"${dstns:regex}\",\n        container!=\"POD\",\n        image!=\"\"\n      }[$__rate_interval])\n    )\n    /\n    clamp_min(\n      sum by (namespace, pod) (\n        rate(container_cpu_cfs_periods_total{\n          cluster=\"${cluster:regex}\",\n          namespace=\"${dstns:regex}\",\n          container!=\"POD\",\n          image!=\"\"\n        }[$__rate_interval])\n      ),\n      1e-9\n    )\n  )\n)\nOR\n(\n  100 * sum by (namespace, pod) (\n    rate(container_cpu_cfs_throttled_seconds_total{\n      cluster=\"${cluster:regex}\",\n      namespace=\"${dstns:regex}\",\n      container!=\"POD\",\n      image!=\"\"\n    }[$__rate_interval])\n  )\n)\nOR\n(\n  0 * sum(\n    rate(nginx_ingress_controller_requests{cluster=\"${cluster:regex}\"}[$__rate_interval])\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{namespace}}/{{pod}}",
+          "refId": "A"
+        }
+      ],
+      "title": "CPU throttling (%) by pod",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Concorrência estimada por serviço ≈ RPS * p95_latency (s).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 79
+      },
+      "id": 305,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "sum by (service) (\n  rate(nginx_ingress_controller_requests{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\"\n  }[$__rate_interval])\n)\n*\n(\n  histogram_quantile(\n    0.95,\n    sum by (le, service) (\n      rate(nginx_ingress_controller_request_duration_seconds_bucket{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    )\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Estimated in-flight requests by service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Memory working set vs memory limit por pod (percent). Requer cAdvisor + kube-state-metrics. Filtra por cluster + namespace (sem correlacionar por prefixo de workload).",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 79
+      },
+      "id": 302,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "100 * (\n  sum by (namespace, pod) (\n    container_memory_working_set_bytes{\n      cluster=\"${cluster:regex}\",\n      namespace=\"${dstns:regex}\",\n      container!=\"POD\",\n      image!=\"\"\n    }\n  )\n  /\n  clamp_min(\n    sum by (namespace, pod) (\n      kube_pod_container_resource_limits{\n        cluster=\"${cluster:regex}\",\n        namespace=\"${dstns:regex}\",\n        resource=\"memory\"\n      }\n    ),\n    1e-9\n  )\n)\nOR\n(\n  0 * sum(\n    rate(nginx_ingress_controller_requests{cluster=~\"${cluster:regex}\"}[$__rate_interval])\n  )\n)",
+          "format": "time_series",
+          "legendFormat": "{{namespace}}/{{pod}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Memory saturation (working_set/limit %) by pod",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Latency tail amplification p95/p50 por serviço como proxy de filas/saturação.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 0,
+        "y": 88
+      },
+      "id": 306,
+      "options": {
+        "legend": {
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "histogram_quantile(\n  0.95,\n  sum by (le, service) (\n    rate(nginx_ingress_controller_request_duration_seconds_bucket{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\"\n    }[$__rate_interval])\n  )\n)\n/\nclamp_min(\n  histogram_quantile(\n    0.50,\n    sum by (le, service) (\n      rate(nginx_ingress_controller_request_duration_seconds_bucket{\n        cluster=\"${cluster:regex}\",\n        service=\"${service}\",\n        namespace=\"${dstns:regex}\",\n        ingress=~\"${dstwl:regex}\"\n      }[$__rate_interval])\n    )\n  ),\n  1\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Latency tail amplification (p95/p50) by service",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Restarts (increase em 1h) por pod e sinal OOMKilled (max em 24h) se disponível.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 10,
+        "w": 12,
+        "x": 12,
+        "y": 88
+      },
+      "id": 304,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "sum by (namespace, pod) (\n  increase(kube_pod_container_status_restarts_total[5m])\n)",
+          "format": "time_series",
+          "instant": true,
+          "legendFormat": "{{namespace}} / {{pod}} — restarts",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "editorMode": "code",
+          "expr": "sum by (namespace, pod) (\n  increase(kube_pod_container_status_terminated_reason{reason=\"OOMKilled\"}[5m])\n)",
+          "format": "table",
+          "instant": true,
+          "legendFormat": "{{namespace}} / {{pod}} — oom",
+          "refId": "B"
+        }
+      ],
+      "title": "Restarts (1h) & OOMKilled (24h) by pod",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 98
+      },
+      "id": 401,
+      "panels": [],
+      "title": "Debug",
+      "type": "row"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Total requests (req/s) para validação rápida dos filtros.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": true,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 99
+      },
+      "id": 402,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "sum(\n  rate(nginx_ingress_controller_requests{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\"\n  }[$__rate_interval])\n)",
+          "format": "time_series",
+          "legendFormat": "requests",
+          "refId": "A"
+        }
+      ],
+      "title": "DEBUG: Total requests (req/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Total 5xx/4xx (req/s) para validação rápida dos filtros.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": true,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 2,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 99
+      },
+      "id": 403,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "editorMode": "code",
+          "expr": "sum by (service) (\n  rate(nginx_ingress_controller_requests{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\",\n    status=~\"5..\"\n  }[$__rate_interval])\n)",
+          "format": "time_series",
+          "legendFormat": "{{service}} 5xx rps",
+          "range": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (service) (\n  rate(nginx_ingress_controller_requests{\n    cluster=\"${cluster:regex}\",\n    service=\"${service}\",\n    namespace=\"${dstns:regex}\",\n    ingress=~\"${dstwl:regex}\",\n    status=~\"4..\"\n  }[$__rate_interval])\n)",
+          "hide": false,
+          "instant": false,
+          "legendFormat": "{{service}} 4xx rps",
+          "range": true,
+          "refId": "B"
+        }
+      ],
+      "title": "DEBUG: Total 5xx + 4xx (req/s)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Tabela para troubleshooting: combinações de labels observadas (top 50 por RPS).",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "inspect": false
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 106
+      },
+      "id": 404,
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "countRows": false,
+          "fields": "",
+          "reducer": [
+            "sum"
+          ],
+          "show": false
+        },
+        "showHeader": true
+      },
+      "pluginVersion": "11.3.0",
+      "targets": [
+        {
+          "expr": "topk(50,\n  sum by (cluster, service, namespace, ingress) (\n    rate(nginx_ingress_controller_requests{\n      cluster=\"${cluster:regex}\",\n      service=\"${service}\",\n      namespace=\"${dstns:regex}\",\n      ingress=~\"${dstwl:regex}\"\n    }[$__rate_interval])\n  )\n)",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "title": "DEBUG: Observed label combinations (top 50 by req/s)",
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {}
+        }
+      ],
+      "type": "table"
+    }
+  ],
+  "preload": false,
+  "refresh": "",
+  "schemaVersion": 40,
+  "tags": [
+    "golden-signals",
+    "nginx-ingress",
+    "ingress-nginx",
+    "sre",
+    "red",
+    "use"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "Prometheus",
+          "value": "prometheus"
+        },
+        "includeAll": false,
+        "label": "Prometheus",
+        "name": "DS_PROMETHEUS",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(nginx_ingress_controller_requests, cluster)",
+        "includeAll": true,
+        "label": "cluster",
+        "multi": true,
+        "name": "cluster",
+        "options": [],
+        "query": "label_values(nginx_ingress_controller_requests, cluster)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(nginx_ingress_controller_requests{cluster=~\"$cluster\"}, service)",
+        "includeAll": true,
+        "label": "service",
+        "multi": true,
+        "name": "service",
+        "options": [],
+        "query": "label_values(nginx_ingress_controller_requests{cluster=~\"$cluster\"}, service)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(nginx_ingress_controller_requests{cluster=~\"$cluster\", service=~\"$service\"}, namespace)",
+        "includeAll": true,
+        "label": "dstns",
+        "multi": true,
+        "name": "dstns",
+        "options": [],
+        "query": "label_values(nginx_ingress_controller_requests{cluster=~\"$cluster\", service=~\"$service\"}, namespace)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${DS_PROMETHEUS}"
+        },
+        "definition": "label_values(nginx_ingress_controller_requests{cluster=~\"$cluster\", service=~\"$service\", namespace=~\"$dstns\"}, ingress)",
+        "includeAll": true,
+        "label": "dstwl",
+        "multi": true,
+        "name": "dstwl",
+        "options": [],
+        "query": "label_values(nginx_ingress_controller_requests{cluster=~\"$cluster\", service=~\"$service\", namespace=~\"$dstns\"}, ingress)",
+        "refresh": 2,
+        "regex": "",
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Golden Signals (Nginx Ingress) - Services (Prometheus)",
+  "uid": "bf7ejp805alfkb",
+  "version": 1,
+  "weekStart": ""
+}
